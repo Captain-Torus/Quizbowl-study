@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "GITHUB_PAGES=true next build && rm -rf _next 404 _not-found index.html 404.html favicon.ico && cp -R out/* . && touch .nojekyll",
     "start": "next start",
     "lint": "eslint"
   },
