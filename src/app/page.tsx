@@ -24,6 +24,7 @@ import {
   Compass,
 } from "lucide-react";
 import { StudyGuide, BuzzwordItem } from "@/types/study";
+import { buildHybridStudyGuide } from "@/lib/quizbowl-engine";
 
 const SAMPLE_TOPICS = [
   { label: "weathering hieghts", badge: "Typo Test → Lit" },
@@ -108,18 +109,10 @@ export default function QuizbowlStudyPage() {
     setActiveTab("study");
 
     try {
-      const res = await fetch("/api/study", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: target,
-          apiKey: customApiKey || undefined,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to generate study card");
-      }
+      const data = await buildHybridStudyGuide(
+        target,
+        customApiKey || undefined
+      );
       setGuide(data);
       addRecentSearch(data.canonicalTitle);
     } catch (err: any) {

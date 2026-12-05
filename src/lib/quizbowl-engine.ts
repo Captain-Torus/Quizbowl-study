@@ -7,8 +7,6 @@ import {
   StudyGuide,
 } from "@/types/study";
 
-const USER_AGENT = "QuizbowlPowerStudy/1.0 (https://qbreader.org; educational study tool)";
-
 interface WikiInfo {
   canonicalTitle: string;
   correctedFromTypo: boolean;
@@ -28,14 +26,11 @@ export async function resolveTopicWithWikipedia(rawQuery: string): Promise<WikiI
   let correctedFromTypo = false;
 
   try {
-    // 1. Run Wikipedia search with typo suggestion enabled
+    // 1. Run Wikipedia search with typo suggestion enabled (origin=* for browser CORS)
     const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
       cleaned
-    )}&format=json&srlimit=5`;
-    const searchRes = await fetch(searchUrl, {
-      headers: { "User-Agent": USER_AGENT },
-      next: { revalidate: 3600 },
-    });
+    )}&format=json&srlimit=5&origin=*`;
+    const searchRes = await fetch(searchUrl);
     const searchData = await searchRes.json();
 
     const suggestion: string | undefined = searchData?.query?.searchinfo?.suggestion;
@@ -45,11 +40,8 @@ export async function resolveTopicWithWikipedia(rawQuery: string): Promise<WikiI
     if (suggestion) {
       const suggestionSearchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
         suggestion
-      )}&format=json&srlimit=3`;
-      const sugRes = await fetch(suggestionSearchUrl, {
-        headers: { "User-Agent": USER_AGENT },
-        next: { revalidate: 3600 },
-      });
+      )}&format=json&srlimit=3&origin=*`;
+      const sugRes = await fetch(suggestionSearchUrl);
       const sugData = await sugRes.json();
       const sugTopHit = sugData?.query?.search?.[0]?.title;
 
@@ -76,14 +68,12 @@ export async function resolveTopicWithWikipedia(rawQuery: string): Promise<WikiI
       fetch(
         `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
           targetTitle.replace(/ /g, "_")
-        )}`,
-        { headers: { "User-Agent": USER_AGENT }, next: { revalidate: 3600 } }
+        )}`
       ),
       fetch(
         `https://en.wikipedia.org/w/api.php?action=query&prop=extracts|links&exintro=1&explaintext=1&pllimit=30&plnamespace=0&redirects=1&titles=${encodeURIComponent(
           targetTitle
-        )}&format=json`,
-        { headers: { "User-Agent": USER_AGENT }, next: { revalidate: 3600 } }
+        )}&format=json&origin=*`
       ),
     ]);
 
@@ -229,10 +219,7 @@ export async function fetchQBReaderPackets(canonicalTitle: string) {
     const url = `https://www.qbreader.org/api/query?queryString=${encodeURIComponent(
       cleanTitle
     )}&searchType=${searchType}&exactPhrase=${exactPhrase}&maxReturnLength=45`;
-    const res = await fetch(url, {
-      headers: { "User-Agent": USER_AGENT },
-      next: { revalidate: 1800 },
-    });
+    const res = await fetch(url);
     if (!res.ok) return null;
     return res.json();
   };
@@ -658,7 +645,9 @@ async function tryLLMEnrichment(
     confusables: ConfusableItem[];
   };
 }> {
-  const keyToUse = (apiKey || process.env.GEMINI_API_KEY || "").trim();
+  const envKey =
+    typeof process !== "undefined" ? process.env?.GEMINI_API_KEY : undefined;
+  const keyToUse = (apiKey || envKey || "").trim();
   if (!keyToUse) return { mode: null };
 
   const sampleTossupText = realTossups
