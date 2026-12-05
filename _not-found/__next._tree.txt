@@ -1,4 +1,4 @@
-:HL["/Quizbowl-study/_next/static/chunks/0onznr58ig52a.css","style"]
+:HL["/Quizbowl-study/_next/static/chunks/3n02k6tar0xs1.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"XsTxG23SReYbCpfpJWKJk","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"QQaCn0Sj6O0j-Y2pxr9ns","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

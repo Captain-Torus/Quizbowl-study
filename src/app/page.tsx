@@ -26,14 +26,52 @@ import {
 import { StudyGuide, BuzzwordItem } from "@/types/study";
 import { buildHybridStudyGuide } from "@/lib/quizbowl-engine";
 
-const SAMPLE_TOPICS = [
-  { label: "weathering hieghts", badge: "Typo Test → Lit" },
-  { label: "Libiria", badge: "Typo Test → Geo/Hist" },
-  { label: "missiouri river", badge: "Typo Test → Geography" },
-  { label: "Franz Kafka", badge: "Literature" },
-  { label: "Battle of Lepanto", badge: "History" },
-  { label: "Mitochondrion", badge: "Biology" },
-  { label: "The Starry Night", badge: "Fine Arts" },
+const STOCK_CATEGORIES = [
+  {
+    category: "Literature",
+    accent: "text-rose-300 bg-rose-500/10 border-rose-500/20",
+    topics: ["Frankenstein", "Hamlet"],
+  },
+  {
+    category: "History",
+    accent: "text-amber-300 bg-amber-500/10 border-amber-500/20",
+    topics: ["Ottoman Empire", "Roman Empire"],
+  },
+  {
+    category: "Science",
+    accent: "text-emerald-300 bg-emerald-500/10 border-emerald-500/20",
+    topics: ["Carbon", "DNA"],
+  },
+  {
+    category: "Fine Arts",
+    accent: "text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-500/20",
+    topics: ["Ludwig van Beethoven", "The Rite of Spring"],
+  },
+  {
+    category: "Mythology",
+    accent: "text-orange-300 bg-orange-500/10 border-orange-500/20",
+    topics: ["Apollo", "Thor"],
+  },
+  {
+    category: "Religion",
+    accent: "text-violet-300 bg-violet-500/10 border-violet-500/20",
+    topics: ["Buddhism", "Islam"],
+  },
+  {
+    category: "Geography",
+    accent: "text-sky-300 bg-sky-500/10 border-sky-500/20",
+    topics: ["Nile", "Danube"],
+  },
+  {
+    category: "Philosophy",
+    accent: "text-indigo-300 bg-indigo-500/10 border-indigo-500/20",
+    topics: ["Immanuel Kant", "Aristotle"],
+  },
+  {
+    category: "Social Science",
+    accent: "text-teal-300 bg-teal-500/10 border-teal-500/20",
+    topics: ["Sigmund Freud", "John Maynard Keynes"],
+  },
 ];
 
 export default function QuizbowlStudyPage() {
@@ -70,8 +108,8 @@ export default function QuizbowlStudyPage() {
     } catch {
       // ignore storage errors
     }
-    // Load initial study card so the user immediately sees it in action
-    handleSearch("weathering hieghts");
+    // Load initial high-frequency canon card so teammates immediately see it in action
+    handleSearch("Frankenstein");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -276,7 +314,7 @@ export default function QuizbowlStudyPage() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder='Type any topic, person, river, book — typos OK! (e.g. "Libiria", "missiouri river", "weathering hieghts")'
+                  placeholder='Search any person, work, battle, place, or concept — typos OK! (e.g. "Frankenstein", "Ottoman Empire", "DNA")'
                   className="w-full pl-12 pr-4 py-3.5 bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/70 focus:border-amber-500 text-base"
                 />
               </div>
@@ -290,23 +328,35 @@ export default function QuizbowlStudyPage() {
               </button>
             </form>
 
-            {/* Quick Try Examples */}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-slate-400 mr-1">
-                Try an example:
-              </span>
-              {SAMPLE_TOPICS.map((item) => (
-                <button
-                  key={item.label}
-                  onClick={() => handleSearch(item.label)}
-                  className="text-xs px-2.5 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-amber-500/40 transition flex items-center gap-1.5 cursor-pointer"
-                >
-                  <span>{item.label}</span>
-                  <span className="text-[10px] text-amber-400/80 bg-amber-500/10 px-1.5 py-0.2 rounded">
-                    {item.badge}
-                  </span>
-                </button>
-              ))}
+            {/* Top 2 Most Common Stock Answers by Category */}
+            <div className="mt-4 space-y-2">
+              <div className="text-xs font-medium text-slate-400">
+                Top stock answers by category:
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {STOCK_CATEGORIES.map((group) => (
+                  <div
+                    key={group.category}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-slate-800/80 flex-wrap"
+                  >
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0 ${group.accent}`}
+                    >
+                      {group.category}
+                    </span>
+                    {group.topics.map((topic) => (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => handleSearch(topic)}
+                        className="text-xs px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer"
+                      >
+                        {topic}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Recent Searches */}
